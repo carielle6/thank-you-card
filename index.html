@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You've got a thank-you card</title>
+<meta property="og:title" content="You've got a thank-you card 💌">
+<meta property="og:description" content="Tap to open.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9e7;--env:#e8a598;--env-dark:#d98b7c;--card:#fffaf5;--ink:#4a2c2a;--accent:#c2185b}
+body[data-theme=sage]{--bg:#e8f0e3;--env:#a8c3a0;--env-dark:#8fae86;--card:#fcfdf8;--ink:#2f3d2c;--accent:#4f7a45}
+body[data-theme=night]{--bg:#1d2440;--env:#3b4a7a;--env-dark:#2e3b66;--card:#fdf8ee;--ink:#22263a;--accent:#d4a24c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);font-family:Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100dvh;overflow:hidden;transition:background .4s}
+body.building{overflow:auto;padding:16px 0}
+.hidden{display:none!important}
+
+/* Envelope */
+#stage{position:relative;width:min(80vw,340px);aspect-ratio:3/2;cursor:pointer;perspective:900px;transition:opacity .6s,transform .6s}
+#stage:not(.open){animation:wiggle 3s infinite}
+@keyframes wiggle{0%,90%,100%{transform:rotate(0)}93%{transform:rotate(-3deg)}96%{transform:rotate(3deg)}}
+.back{position:absolute;inset:0;background:var(--env-dark);border-radius:8px;z-index:0}
+.peek{position:absolute;left:6%;right:6%;top:8%;bottom:4%;background:var(--card);border-radius:6px;transition:transform .9s cubic-bezier(.2,.8,.2,1) .4s;z-index:2}
+.pocket{position:absolute;inset:0;background:var(--env);border-radius:8px;clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%);z-index:3}
+.flap{position:absolute;left:0;right:0;top:0;height:60%;background:var(--env-dark);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s ease-in,z-index 0s .3s;z-index:4;filter:brightness(1.08)}
+.seal{position:absolute;left:50%;top:55%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:20px;z-index:5;transition:opacity .3s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hint{position:absolute;top:calc(100% + 28px);left:0;right:0;text-align:center;font-size:15px;color:var(--ink);opacity:.75;animation:pulse 1.6s infinite}
+body[data-theme=night] .hint{color:#fdf8ee}
+@keyframes pulse{50%{opacity:.35}}
+#stage.open .flap{transform:rotateX(180deg);z-index:1}
+#stage.open .seal,#stage.open .hint{opacity:0;animation:none}
+#stage.open .peek{transform:translateY(-55%)}
+#stage.gone{opacity:0;transform:translateY(40px) scale(.9);pointer-events:none}
+
+/* Card */
+#card{position:fixed;inset:0;display:grid;place-items:center;padding:24px;pointer-events:none;opacity:0;transition:opacity .5s}
+#card.show{opacity:1;pointer-events:auto}
+.paper{background:var(--card);width:min(90vw,420px);max-height:85dvh;overflow:auto;border-radius:14px;padding:36px 28px 20px;box-shadow:0 20px 50px rgba(0,0,0,.2);transform:scale(.85) rotate(-2deg);transition:transform .7s cubic-bezier(.2,1.4,.4,1);text-align:center}
+#card.show .paper{transform:none}
+.paper>*{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+#card.show .paper>*{opacity:1;transform:none}
+#card.show .paper>:nth-child(1){transition-delay:.3s}
+#card.show .paper>:nth-child(2){transition-delay:.8s}
+#card.show .paper>:nth-child(3){transition-delay:1.2s}
+#card.show .paper>:nth-child(4){transition-delay:1.8s}
+#card.show .paper>:nth-child(5){transition-delay:2.6s}
+.big{font-family:Caveat,cursive;font-size:56px;line-height:1;color:var(--accent);margin:0 0 18px}
+.to,.from{font-family:Caveat,cursive;font-size:28px;margin:0}
+.to{text-align:left}
+.from{text-align:right}
+.msg{font-size:17px;line-height:1.6;white-space:pre-wrap;margin:14px 0 20px;text-align:left}
+.again{margin-top:20px;font:inherit;font-size:13px;opacity:.6;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+/* Builder */
+#builder{width:min(92vw,460px);background:#fff;color:#222;border-radius:16px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+#builder h1{font-size:20px;margin:0 0 4px}
+#builder .sub{font-size:14px;opacity:.7;margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#222}
+textarea{min-height:140px;resize:vertical}
+.row{display:flex;gap:8px;margin-top:18px}
+.row button{flex:1;padding:12px;font:inherit;font-weight:600;border-radius:10px;border:0;cursor:pointer;background:var(--accent);color:#fff}
+.row button.secondary{background:#eee;color:#333}
+#status{font-size:13px;margin:12px 0 0;min-height:1em;word-break:break-all}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+
+<section id="builder" class="hidden">
+  <h1>Make a thank-you card</h1>
+  <p class="sub">Fill this in, then tap <b>Share</b> to text the link.</p>
+  <label for="f-to">To</label>
+  <input id="f-to" placeholder="Sam" autocomplete="off">
+  <label for="f-head">Headline</label>
+  <input id="f-head" value="Thank you!" autocomplete="off">
+  <label for="f-msg">Message</label>
+  <textarea id="f-msg" placeholder="Write your note here. Line breaks are kept."></textarea>
+  <label for="f-from">From</label>
+  <input id="f-from" placeholder="Your name" autocomplete="off">
+  <label for="f-theme">Colors</label>
+  <select id="f-theme">
+    <option value="rose">Rose</option>
+    <option value="sage">Sage</option>
+    <option value="night">Night and gold</option>
+  </select>
+  <div class="row">
+    <button id="b-preview" class="secondary" type="button">Preview</button>
+    <button id="b-share" type="button">Share</button>
+  </div>
+  <p id="status"></p>
+</section>
+
+<div id="stage" class="hidden" role="button" tabindex="0" aria-label="Open the card">
+  <div class="back"></div>
+  <div class="peek"></div>
+  <div class="pocket"></div>
+  <div class="flap"></div>
+  <div class="seal">♥</div>
+  <div class="hint">Tap to open</div>
+</div>
+
+<div id="card" aria-live="polite">
+  <div class="paper">
+    <p class="big" id="c-head"></p>
+    <p class="to" id="c-to"></p>
+    <p class="msg" id="c-msg"></p>
+    <p class="from" id="c-from"></p>
+    <button class="again" id="c-again" type="button">Open again</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// UTF-8 safe, URL-safe base64 so emoji and accents survive the link.
+const enc = s => {
+  let bin = '';
+  new TextEncoder().encode(s).forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const dec = s => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+};
+
+function readCard() {
+  const h = location.hash.slice(1);
+  if (!h) return null;
+  try { return JSON.parse(dec(h)); } catch { return null; }
+}
+
+function showCard(d) {
+  document.body.classList.remove('building');
+  document.body.dataset.theme = d.th || 'rose';
+  $('builder').classList.add('hidden');
+  // textContent, never innerHTML: the text comes from the URL.
+  $('c-head').textContent = d.h || 'Thank you!';
+  $('c-to').textContent = d.t ? `Dear ${d.t},` : '';
+  $('c-msg').textContent = d.m || '';
+  $('c-from').textContent = d.f ? `— ${d.f}` : '';
+  resetEnvelope();
+}
+
+function resetEnvelope() {
+  $('card').classList.remove('show');
+  $('stage').className = '';
+}
+
+function openEnvelope() {
+  const st = $('stage');
+  if (st.classList.contains('open')) return;
+  st.classList.add('open');
+  setTimeout(() => {
+    st.classList.add('gone');
+    $('card').classList.add('show');
+    confetti();
+  }, 1400);
+}
+
+function showBuilder() {
+  resetEnvelope();
+  $('stage').classList.add('hidden');
+  $('builder').classList.remove('hidden');
+  document.body.classList.add('building');
+  document.body.dataset.theme = $('f-theme').value;
+}
+
+function route() {
+  const d = readCard();
+  d ? showCard(d) : showBuilder();
+}
+
+function buildLink() {
+  const d = {
+    t: $('f-to').value.trim(),
+    h: $('f-head').value.trim(),
+    m: $('f-msg').value.trim(),
+    f: $('f-from').value.trim(),
+    th: $('f-theme').value,
+  };
+  return location.href.split('#')[0] + '#' + enc(JSON.stringify(d));
+}
+
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('confetti'), x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+  const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+  c.style.width = innerWidth + 'px';
+  c.style.height = innerHeight + 'px';
+  const cs = getComputedStyle(document.body);
+  const colors = [cs.getPropertyValue('--accent'), cs.getPropertyValue('--env'), '#ffd166', '#06d6a0', '#ef476f'];
+  const ps = Array.from({ length: 160 }, () => ({
+    x: W / 2, y: H * 0.45,
+    vx: (Math.random() - 0.5) * W * 0.03,
+    vy: -(Math.random() * 0.02 + 0.005) * H,
+    s: (6 + Math.random() * 6) * dpr,
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3,
+    c: colors[Math.random() * colors.length | 0],
+  }));
+  const t0 = performance.now(), g = H * 0.0006;
+  (function frame(now) {
+    x.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.r);
+      x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      x.restore();
+    }
+    if (now - t0 < 5000) requestAnimationFrame(frame);
+    else x.clearRect(0, 0, W, H);
+  })(t0);
+}
+
+$('stage').addEventListener('click', openEnvelope);
+$('stage').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openEnvelope(); });
+$('c-again').addEventListener('click', resetEnvelope);
+$('f-theme').addEventListener('change', e => document.body.dataset.theme = e.target.value);
+
+$('b-preview').addEventListener('click', () => { location.hash = buildLink().split('#')[1]; });
+
+$('b-share').addEventListener('click', async () => {
+  const url = buildLink();
+  const local = location.protocol === 'file:';
+  try {
+    if (navigator.share && !local) {
+      await navigator.share({ title: 'A thank-you card for you 💌', url });
+      $('status').textContent = '';
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    $('status').textContent = local
+      ? 'Copied, but this link only works on this computer. Host the page first.'
+      : 'Link copied. Paste it into a text.';
+  } catch {
+    $('status').textContent = url;
+  }
+});
+
+addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
